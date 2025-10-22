@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: tensorchord/vchord-suite:pg16-latest
+    container_name: agent_manager_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-agent_manager}
+      POSTGRES_INITDB_ARGS: "-E UTF8"
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./src/agent_manager/sql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-agent_manager}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - agent_manager_network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  agent_manager_network:
+    driver: bridge
