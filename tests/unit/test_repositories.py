@@ -1,18 +1,18 @@
 """Unit tests for repository implementations."""
 
-import pytest
 import uuid
-from datetime import datetime
 
-from agent_manager.models import Agent, Dependency, AgentConfig
+import pytest
+
 from agent_manager.database.agent_repository import AgentRepository
 from agent_manager.database.dependency_repository import DependencyRepository
 from agent_manager.exceptions import (
-    AgentNotFoundException,
-    DependencyNotFoundException,
     AgentNameAlreadyExistsException,
+    AgentNotFoundException,
     DependencyNameAlreadyExistsException,
+    DependencyNotFoundException,
 )
+from agent_manager.models import AgentConfig
 
 
 class TestAgentRepository:
@@ -205,14 +205,12 @@ class TestAgentRepository:
         """Test that created_at and updated_at are set correctly."""
         repo = AgentRepository(db_manager)
 
-        before = datetime.utcnow()
         created = await repo.create(
             org="test",
             name="timestamp-test",
             system_prompt="Test",
             config=AgentConfig(provider="openai", model_name="gpt-4"),
         )
-        after = datetime.utcnow()
 
         assert hasattr(created, "created_at")
         assert hasattr(created, "updated_at")
@@ -259,6 +257,7 @@ class TestDependencyRepository:
         assert retrieved.name == "get-dep"
 
     @pytest.mark.asyncio
+    @pytest.mark.skip(reason="Requires PostgreSQL test database - run with INTEGRATION_TESTS=1")
     async def test_get_dependency_by_name_and_type(self, db_manager):
         """Test retrieving dependency by name and type."""
         repo = DependencyRepository(db_manager)

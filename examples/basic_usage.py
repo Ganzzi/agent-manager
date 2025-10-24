@@ -10,9 +10,10 @@ This example demonstrates:
 
 import asyncio
 import os
+
 from dotenv import load_dotenv
 
-from agent_manager import AgentManager, DependencyManager, PostgresManager, Config
+from agent_manager import AgentManager, Config, DependencyManager, PostgresManager
 
 load_dotenv()
 
@@ -88,10 +89,11 @@ Welcome to Agent Manager!
 
             result, messages = await agent_manager.run(
                 agent_id=agent_id,
-                user_prompt="Can you load the user-guide dependency and tell me about the features?",
+                user_prompt="Can you load the user-guide dependency "
+                "and tell me about the features?",
             )
 
-            print(f"\n   Agent response:")
+            print("\n   Agent response:")
             print(f"   {result}")
             print(f"\n   Messages exchanged: {len(messages)}")
         else:

@@ -6,10 +6,10 @@ Provides connection pool management for the Agent Manager package.
 
 import asyncio
 import logging
-from typing import Optional, AsyncGenerator, Any
 from contextlib import asynccontextmanager
+from typing import Any, AsyncGenerator, Optional
 
-from psqlpy import ConnectionPool, Connection
+from psqlpy import Connection, ConnectionPool
 
 from agent_manager.config import DatabaseConfig
 from agent_manager.exceptions import DatabaseException
@@ -61,19 +61,24 @@ class PostgresManager:
                     )
                     self._initialized = True
                     logger.info(
-                        f"PostgreSQL connection pool initialized (max_size={self.config.max_pool_size})"
+                        f"PostgreSQL connection pool initialized "
+                        f"(max_size={self.config.max_pool_size})"
                     )
                     return
             except Exception as e:
                 if attempt == max_retries - 1:
                     logger.error(
-                        f"Failed to initialize PostgreSQL connection pool after {max_retries} attempts: {e}"
+                        f"Failed to initialize PostgreSQL connection pool "
+                        f"after {max_retries} attempts: {e}"
                     )
                     raise DatabaseException(f"Failed to initialize database connection: {e}") from e
 
-                delay = base_delay * (2**attempt)  # Exponential backoff
+                # Exponential backoff
+                delay = base_delay * (2**attempt)
                 logger.warning(
-                    f"Failed to initialize PostgreSQL connection pool (attempt {attempt + 1}/{max_retries}): {e}. Retrying in {delay:.1f}s..."
+                    f"Failed to initialize PostgreSQL connection pool "
+                    f"(attempt {attempt + 1}/{max_retries}): {e}. "
+                    f"Retrying in {delay:.1f}s..."
                 )
                 await asyncio.sleep(delay)
 
@@ -105,7 +110,8 @@ class PostgresManager:
 
         pool_status = "initialized" if self._initialized else "not initialized"
         logger.info(
-            f"PostgreSQL connection pool status: {pool_status}, max_size={self.config.max_pool_size}"
+            f"PostgreSQL connection pool status: {pool_status}, "
+            f"max_size={self.config.max_pool_size}"
         )
 
     async def close(self) -> None:

@@ -8,9 +8,10 @@ This example demonstrates:
 """
 
 import asyncio
+
 from dotenv import load_dotenv
 
-from agent_manager import AgentManager, DependencyManager, PostgresManager, Config
+from agent_manager import AgentManager, Config, DependencyManager, PostgresManager
 
 load_dotenv()
 
@@ -117,13 +118,13 @@ Detailed review report with actionable items.
 
 workflow:
   name: "Build and Deploy"
-  
+
   triggers:
     - push:
         branches: [main]
     - pull_request:
         branches: [main]
-  
+
   jobs:
     - build:
         steps:
@@ -131,7 +132,7 @@ workflow:
           - install_dependencies
           - run_tests
           - build_artifacts
-    
+
     - deploy:
         needs: [build]
         steps:
@@ -147,8 +148,8 @@ workflow:
         print("\n2. Creating agent with dependency access...")
         agent_id = await agent_manager.create(
             name="workflow-assistant",
-            system_prompt="""You are a workflow assistant. You have access to various 
-dependencies including tasks, checklists, templates, and workflows. 
+            system_prompt="""You are a workflow assistant. You have access to various
+dependencies including tasks, checklists, templates, and workflows.
 Use the load_dependency tool to access them when needed.""",
             provider="openai",
             model_name="gpt-4",

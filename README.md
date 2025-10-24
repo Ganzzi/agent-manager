@@ -4,6 +4,23 @@
 
 Agent Manager is an open-source Python package that enables runtime creation, configuration, and execution of AI agents with persistent storage in PostgreSQL. Build, manage, and run AI agents across multiple LLM providers (OpenAI, Anthropic, Google, XAI) with a simple, intuitive API.
 
+## Current Status
+
+| Version | Status | Phase | Progress |
+|---------|--------|-------|----------|
+| **v0.1** | ✅ Released | Complete | Stable, production-ready |
+| **v0.2** | 🚀 In Development | Phase 3b - Code Quality | 5/6 phases complete |
+
+### v0.2 Development Progress
+
+- ✅ **Phase 1:** 10 built-in tools implemented (847 lines)
+- ✅ **Phase 2:** Dependency injection for external services (147 lines)
+- ✅ **Phase 3:** 22 comprehensive unit tests (248 lines)
+- ✅ **Phase 3b:** Code quality pass - **42 violations fixed, 0 remaining**
+- ⏳ **Phase 4:** Integration testing with Docker (Next)
+- ⏳ **Phase 5:** Examples and documentation updates
+- ⏳ **Phase 6:** Release v0.2.0
+
 ## Features
 
 ### v0.1 Core Features
@@ -16,7 +33,7 @@ Agent Manager is an open-source Python package that enables runtime creation, co
 - ⚡ **Async-First**: Built on asyncio for high performance
 - 🧪 **Testable**: Comprehensive test suite with pydantic-ai TestModel support
 
-### v0.2 New Features (Built-in Tools)
+### v0.2 New Features (Built-in Tools) - In Development
 - 🧠 **Memory Management**: Create and manage agent memories with Neo4j graph storage
 - 📚 **Documentation Search**: Hybrid vector + BM25 search across documentation
 - 📄 **Document Management**: Upload, version, and manage documents in S3-compatible storage
@@ -408,11 +425,14 @@ MIT License - see [LICENSE](LICENSE) file for details.
 
 ## Roadmap
 
-- [x] v0.1: Core agent management and multi-provider support
-- [x] v0.2: Built-in tools (memories, documents, documentation search)
-- [ ] v0.3: Multi-agent communication and messaging
-- [ ] v0.4: Web UI dashboard and admin
-- [ ] v0.5: Advanced memory consolidation and analytics
+- [x] **v0.1:** Core agent management and multi-provider support
+  - ✅ Released and stable
+- [🚀 **v0.2:** Built-in tools (memories, documents, documentation search)
+  - ✅ Phase 1-3b: Tools, injection, tests, code quality complete
+  - ⏳ Phase 4-6: Integration, examples, release (in progress)
+- [ ] **v0.3:** Multi-agent communication and messaging
+- [ ] **v0.4:** Web UI dashboard and admin
+- [ ] **v0.5:** Advanced memory consolidation and analytics
 
 ---
 

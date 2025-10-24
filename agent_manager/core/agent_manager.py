@@ -7,18 +7,17 @@ from uuid import UUID
 
 from pydantic_ai.messages import ModelMessage
 
-from agent_manager.database.postgres_manager import PostgresManager
+# Import to register built-in tools
+import agent_manager.tools  # noqa: F401
+from agent_manager.core.deps_models import AgentDeps
 from agent_manager.database.agent_repository import AgentRepository
 from agent_manager.database.dependency_repository import DependencyRepository
+from agent_manager.database.postgres_manager import PostgresManager
+from agent_manager.exceptions import AgentManagerException
 from agent_manager.models.agent import Agent, AgentConfig
 from agent_manager.providers.agent_provider import AgentProvider
 from agent_manager.providers.model_provider import ModelProvider
 from agent_manager.providers.tool_provider import ToolProvider
-from agent_manager.core.deps_models import AgentDeps
-from agent_manager.exceptions import AgentManagerException
-
-# Import to register built-in tools
-import agent_manager.tools  # noqa: F401
 
 logger = logging.getLogger(__name__)
 
@@ -131,7 +130,8 @@ class AgentManager:
             except ImportError:
                 logger.warning(
                     "agent-reminiscence package not installed. "
-                    "Memory tools will not be available. Install with: pip install agent-reminiscence"
+                    "Memory tools will not be available. "
+                    "Install with: pip install agent-reminiscence"
                 )
             except Exception as e:
                 logger.error(f"Failed to initialize AgentMem: {e}")
@@ -169,7 +169,8 @@ class AgentManager:
             except ImportError:
                 logger.warning(
                     "context-bridge package not installed. "
-                    "Documentation tools will not be available. Install with: pip install context-bridge"
+                    "Documentation tools will not be available. "
+                    "Install with: pip install context-bridge"
                 )
             except Exception as e:
                 logger.error(f"Failed to initialize ContextBridge: {e}")

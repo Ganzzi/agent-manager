@@ -1,17 +1,18 @@
 """Unit tests for provider implementations."""
 
-import pytest
-from unittest.mock import MagicMock, patch
 import os
+import uuid
+from unittest.mock import patch
 
-from agent_manager.models import AgentConfig
-from agent_manager.providers.model_provider import ModelProvider
-from agent_manager.providers.tool_provider import ToolProvider
-from agent_manager.providers.agent_provider import AgentProvider
+import pytest
+from pydantic_ai.models.test import TestModel
+
 from agent_manager.core.deps_models import AgentDeps
 from agent_manager.exceptions import ModelProviderException
-from pydantic_ai.models.test import TestModel
-import uuid
+from agent_manager.models import AgentConfig
+from agent_manager.providers.agent_provider import AgentProvider
+from agent_manager.providers.model_provider import ModelProvider
+from agent_manager.providers.tool_provider import ToolProvider
 
 
 class TestModelProvider:

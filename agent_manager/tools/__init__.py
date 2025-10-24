@@ -1,22 +1,22 @@
 """Built-in tools for agents."""
 
-from agent_manager.tools.load_dependency import load_dependency
-from agent_manager.tools.memory import (
-    memory_get_active,
-    memory_create,
-    memory_update_sections,
-    memory_search,
-)
+from agent_manager.providers.tool_provider import TOOL_REGISTRY
 from agent_manager.tools.documentation import (
     documentation_find,
     documentation_search,
 )
 from agent_manager.tools.documents import (
-    document_upload,
-    document_download,
     document_delete,
+    document_download,
+    document_upload,
 )
-from agent_manager.providers.tool_provider import TOOL_REGISTRY
+from agent_manager.tools.load_dependency import load_dependency
+from agent_manager.tools.memory import (
+    memory_create,
+    memory_get_active,
+    memory_search,
+    memory_update_sections,
+)
 
 # Register all built-in tools
 TOOL_REGISTRY["load_dependency"] = load_dependency

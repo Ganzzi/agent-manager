@@ -8,7 +8,7 @@ with version control and access management.
 import logging
 from typing import Any, Optional
 
-from pydantic_ai import RunContext, ModelRetry
+from pydantic_ai import ModelRetry, RunContext
 
 from agent_manager.core.deps_models import AgentDeps
 
@@ -51,6 +51,8 @@ async def document_upload(
         "Upload the report.pdf with name 'Q4 Financial Report'"
         "Save this analysis as a document"
     """
+    agent_id = ctx.deps.agent_id
+    org = ctx.deps.org
     try:
         doc_vault = ctx.deps._doc_vault
         if not doc_vault:
@@ -59,8 +61,6 @@ async def document_upload(
                 "Please ensure the agent is properly configured with document support."
             )
 
-        agent_id = ctx.deps.agent_id
-        org = ctx.deps.org
         logger.debug(f"Agent {agent_id} uploading document: {name} from {file_path}")
 
         # Call docvault-sdk API
@@ -129,6 +129,8 @@ async def document_download(
         "Download the document with ID abc-123"
         "Get me version 2 of the report"
     """
+    agent_id = ctx.deps.agent_id
+    org = ctx.deps.org
     try:
         doc_vault = ctx.deps._doc_vault
         if not doc_vault:
@@ -137,8 +139,6 @@ async def document_download(
                 "Please ensure the agent is properly configured with document support."
             )
 
-        agent_id = ctx.deps.agent_id
-        org = ctx.deps.org
         version_str = f" (version {version})" if version else " (latest)"
         logger.debug(f"Agent {agent_id} downloading document {document_id}{version_str}")
 
@@ -191,6 +191,8 @@ async def document_delete(
         "Delete the document with ID abc-123"
         "Remove the old report"
     """
+    agent_id = ctx.deps.agent_id
+    org = ctx.deps.org
     try:
         doc_vault = ctx.deps._doc_vault
         if not doc_vault:
@@ -199,8 +201,6 @@ async def document_delete(
                 "Please ensure the agent is properly configured with document support."
             )
 
-        agent_id = ctx.deps.agent_id
-        org = ctx.deps.org
         logger.debug(f"Agent {agent_id} deleting document {document_id}")
 
         # Call docvault-sdk API

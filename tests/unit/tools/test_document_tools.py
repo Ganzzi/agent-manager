@@ -1,16 +1,16 @@
 """Unit tests for document tools."""
 
-import pytest
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import MagicMock
 from uuid import uuid4
-from pydantic_ai import RunContext, ModelRetry
+
+import pytest
+from pydantic_ai import ModelRetry, RunContext
 
 from agent_manager.tools.documents import (
-    document_upload,
-    document_download,
     document_delete,
+    document_download,
+    document_upload,
 )
-from agent_manager.core.deps_models import AgentDeps
 
 
 @pytest.mark.asyncio

@@ -29,10 +29,10 @@ async def main() -> None:
     # Initialize agent manager with real service connections
     # (Unused in this example - shown for context of real usage)
 
-    # For this example, we'll use a demo agent ID (shown for context)    print("📄 Example: Using Agent to Manage Documents")
+    # For this example, we'll use a demo agent ID (shown for context)
+    print("📄 Example: Using Agent to Manage Documents")
     print("-" * 70)
     print()
-
     # Example 1: Upload document
     print("1️⃣ Upload document to secure vault")
     print()

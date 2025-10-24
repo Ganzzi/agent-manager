@@ -27,7 +27,8 @@ async def main() -> None:
     # Initialize agent manager with real service connections
     # (Unused in this example - shown for context of real usage)
 
-    # For this example, we'll use a demo agent ID (shown for context)    print("📚 Example: Using Agent to Search Documentation")
+    # For this example, we'll use a demo agent ID (shown for context)
+    print("📚 Example: Using Agent to Search Documentation")
     print("-" * 70)
     print()
 

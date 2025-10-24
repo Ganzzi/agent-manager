@@ -1,8 +1,9 @@
 """Test fixtures and utilities for tool testing."""
 
-import pytest
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock
 from uuid import uuid4
+
+import pytest
 
 from agent_manager.core.deps_models import AgentDeps
 

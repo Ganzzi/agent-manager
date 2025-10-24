@@ -6,11 +6,10 @@ These tests validate that memory tools work correctly with:
 - Real Ollama embeddings
 """
 
+
 import pytest
-from uuid import uuid4
 
 from agent_manager import AgentManager
-from pydantic_ai.messages import UserMessage
 
 
 @pytest.mark.integration

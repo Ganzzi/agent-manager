@@ -1,15 +1,14 @@
 """Unit tests for documentation tools."""
 
+from unittest.mock import MagicMock
+
 import pytest
-from unittest.mock import AsyncMock, MagicMock
-from uuid import uuid4
-from pydantic_ai import RunContext, ModelRetry
+from pydantic_ai import ModelRetry, RunContext
 
 from agent_manager.tools.documentation import (
     documentation_find,
     documentation_search,
 )
-from agent_manager.core.deps_models import AgentDeps
 
 
 @pytest.mark.asyncio

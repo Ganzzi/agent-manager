@@ -94,7 +94,9 @@ class DatabaseInitializer:
 
     def _parse_sql_statements(self, sql_content: str) -> list[str]:
         """
-        Parse SQL content into individual statements, properly handling comments and dollar-quoted strings.
+        Parse SQL content into individual statements.
+
+        Properly handles comments and dollar-quoted strings.
 
         Args:
             sql_content: The full SQL content as a string
@@ -142,7 +144,8 @@ class DatabaseInitializer:
             # Add line to current statement
             current_statement.append(original_line)
 
-            # Check if this line ends a statement (ends with semicolon and not in dollar quote or comment)
+            # Check if this line ends a statement (ends with semicolon
+            # and not in dollar quote or comment)
             if line.endswith(";") and not in_dollar_quote and not in_multiline_comment:
                 statement = "\n".join(current_statement)
                 if statement.strip() and not statement.strip().startswith("--"):

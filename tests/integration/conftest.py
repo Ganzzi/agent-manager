@@ -6,7 +6,6 @@ Services are started once per test session and reused across all tests.
 
 import asyncio
 import logging
-import os
 import subprocess
 import time
 from pathlib import Path
@@ -14,9 +13,9 @@ from typing import AsyncGenerator, Generator
 
 import pytest
 
+from agent_manager import AgentManager
 from agent_manager.config import Config
 from agent_manager.database.postgres_manager import PostgresManager
-from agent_manager import AgentManager
 
 logger = logging.getLogger(__name__)
 

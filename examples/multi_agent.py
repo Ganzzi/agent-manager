@@ -8,9 +8,10 @@ This example demonstrates:
 """
 
 import asyncio
+
 from dotenv import load_dotenv
 
-from agent_manager import AgentManager, PostgresManager, Config
+from agent_manager import AgentManager, Config, PostgresManager
 
 load_dotenv()
 
@@ -34,7 +35,9 @@ async def main():
         # Agent 1: OpenAI GPT-4
         agent1_id = await agent_manager.create(
             name="researcher",
-            system_prompt="You are a research assistant. Provide factual, well-researched information.",
+            system_prompt=(
+                "You are a research assistant. " "Provide factual, well-researched information."
+            ),
             provider="openai",
             model_name="gpt-4",
             org="multi-agent-demo",

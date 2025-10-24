@@ -4,15 +4,15 @@ Combines model and tool providers to create configured agents.
 """
 
 import logging
-from typing import Optional, Any, Dict
+from typing import Any, Optional
 
 from pydantic_ai import Agent
 
 from agent_manager.core.deps_models import AgentDeps
+from agent_manager.exceptions import AgentConfigException
 from agent_manager.models.agent import AgentConfig
 from agent_manager.providers.model_provider import ModelProvider
 from agent_manager.providers.tool_provider import ToolProvider
-from agent_manager.exceptions import AgentConfigException
 
 logger = logging.getLogger(__name__)
 

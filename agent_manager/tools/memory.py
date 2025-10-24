@@ -7,9 +7,8 @@ memories with template-based structure and AI-powered search capabilities.
 
 import logging
 from typing import Any, Optional
-from uuid import UUID
 
-from pydantic_ai import RunContext, ModelRetry
+from pydantic_ai import ModelRetry, RunContext
 
 from agent_manager.core.deps_models import AgentDeps
 

@@ -1,19 +1,18 @@
 """Unit tests for tool implementations."""
 
-import pytest
 import uuid
 from datetime import datetime
-from unittest.mock import AsyncMock, patch, MagicMock
+from unittest.mock import AsyncMock
 
-from agent_manager.models import Agent, Dependency
-from agent_manager.core.deps_models import AgentDeps
-from agent_manager.tools.load_dependency import load_dependency
-from agent_manager.exceptions import DependencyNotFoundException
-from pydantic_ai import ModelRetry
-from pydantic_ai import RunContext
-from pydantic_ai.models.function import FunctionModel, AgentInfo
+import pytest
+from pydantic_ai import ModelRetry, RunContext
 from pydantic_ai.messages import ModelResponse, TextPart
-from pydantic_ai import Agent as PydanticAgent
+from pydantic_ai.models.function import AgentInfo, FunctionModel
+
+from agent_manager.core.deps_models import AgentDeps
+from agent_manager.exceptions import DependencyNotFoundException
+from agent_manager.models import Dependency
+from agent_manager.tools.load_dependency import load_dependency
 
 
 class TestLoadDependencyTool:
@@ -190,8 +189,6 @@ class TestLoadDependencyToolIntegration:
             model=FunctionModel(capture_tools),
             deps_type=AgentDeps,
         )
-
-        deps = AgentDeps(agent_id=uuid.uuid4(), org="test")
 
         # Add tool to agent (note: actual tool registration depends on implementation)
         # This is a simplified test

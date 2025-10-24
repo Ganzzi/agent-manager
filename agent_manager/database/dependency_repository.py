@@ -6,12 +6,12 @@ from typing import Any, Dict, List, Optional
 from uuid import UUID
 
 from agent_manager.database.postgres_manager import PostgresManager
-from agent_manager.models.dependency import Dependency, DependencyType
 from agent_manager.exceptions import (
-    DependencyNotFoundException,
     DatabaseException,
     DependencyNameAlreadyExistsException,
+    DependencyNotFoundException,
 )
+from agent_manager.models.dependency import Dependency, DependencyType
 
 logger = logging.getLogger(__name__)
 
@@ -68,7 +68,8 @@ class DependencyRepository:
                 if rows:
                     dep_row = rows[0]
                     logger.info(
-                        f"Created dependency '{name}' ({type}) in org '{org}' with ID {dep_row['id']}"
+                        f"Created dependency '{name}' ({type}) "
+                        f"in org '{org}' with ID {dep_row['id']}"
                     )
                     return self._row_to_dependency(dep_row)
                 else:
@@ -320,7 +321,8 @@ class DependencyRepository:
             raise
         except Exception as e:
             logger.error(
-                f"Failed to update dependency {dependency_id} with fields {list(fields.keys())}: {e}"
+                f"Failed to update dependency {dependency_id} "
+                f"with fields {list(fields.keys())}: {e}"
             )
             raise DatabaseException(f"Dependency update failed: {e}") from e
 

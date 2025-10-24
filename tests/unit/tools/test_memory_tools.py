@@ -1,17 +1,16 @@
 """Unit tests for memory tools."""
 
+from unittest.mock import MagicMock
+
 import pytest
-from unittest.mock import AsyncMock, MagicMock
-from uuid import uuid4
-from pydantic_ai import RunContext, ModelRetry
+from pydantic_ai import ModelRetry, RunContext
 
 from agent_manager.tools.memory import (
-    memory_get_active,
     memory_create,
-    memory_update_sections,
+    memory_get_active,
     memory_search,
+    memory_update_sections,
 )
-from agent_manager.core.deps_models import AgentDeps
 
 
 @pytest.mark.asyncio

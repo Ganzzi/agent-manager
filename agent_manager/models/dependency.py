@@ -1,10 +1,10 @@
 """Data models for dependencies."""
 
 from datetime import datetime
-from typing import Dict, Any, Literal, Optional
+from typing import Any, Dict, Literal, Optional
 from uuid import UUID
-from pydantic import BaseModel, ConfigDict, Field
 
+from pydantic import BaseModel, ConfigDict, Field
 
 DependencyType = Literal["task", "checklist", "data", "template", "workflow"]
 

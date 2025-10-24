@@ -8,7 +8,7 @@ hybrid vector + BM25 search and find specific documents.
 import logging
 from typing import Any, Optional
 
-from pydantic_ai import RunContext, ModelRetry
+from pydantic_ai import ModelRetry, RunContext
 
 from agent_manager.core.deps_models import AgentDeps
 
@@ -44,6 +44,7 @@ async def documentation_find(
         "Find documentation about authentication"
         "What documentation do we have about database setup?"
     """
+    agent_id = ctx.deps.agent_id
     try:
         context_bridge = ctx.deps._context_bridge
         if not context_bridge:
@@ -52,7 +53,6 @@ async def documentation_find(
                 "Please ensure the agent is properly configured with documentation support."
             )
 
-        agent_id = ctx.deps.agent_id
         logger.debug(f"Agent {agent_id} finding documents matching: {query}")
 
         # Validate limit

@@ -3,22 +3,22 @@ Model provider module for mapping model names to pydantic-ai model instances.
 Supports OpenAI, Anthropic, Google, and XAI providers.
 """
 
-import os
 import logging
-from typing import Dict, Type, Optional
-from dotenv import load_dotenv
+import os
+from typing import Dict, Optional, Type
 
+from dotenv import load_dotenv
 from pydantic_ai.models import Model
-from pydantic_ai.models.openai import OpenAIChatModel
 from pydantic_ai.models.anthropic import AnthropicModel
 from pydantic_ai.models.google import GoogleModel
-from pydantic_ai.providers.openai import OpenAIProvider
+from pydantic_ai.models.openai import OpenAIChatModel
 from pydantic_ai.providers.anthropic import AnthropicProvider
-from pydantic_ai.providers.grok import GrokProvider
 from pydantic_ai.providers.google import GoogleProvider
+from pydantic_ai.providers.grok import GrokProvider
+from pydantic_ai.providers.openai import OpenAIProvider
 
-from agent_manager.models.agent import AgentConfig
 from agent_manager.exceptions import ModelProviderException
+from agent_manager.models.agent import AgentConfig
 
 load_dotenv()
 logger = logging.getLogger(__name__)
