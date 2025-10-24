@@ -1,7 +1,8 @@
 """Unit tests for AgentManager."""
 
-import pytest
 from uuid import UUID
+
+import pytest
 
 from agent_manager.core.agent_manager import AgentManager
 from agent_manager.exceptions import AgentNotFoundException

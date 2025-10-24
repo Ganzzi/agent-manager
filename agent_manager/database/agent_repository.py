@@ -6,12 +6,12 @@ from typing import Any, Dict, List, Optional
 from uuid import UUID
 
 from agent_manager.database.postgres_manager import PostgresManager
-from agent_manager.models.agent import Agent, AgentConfig
 from agent_manager.exceptions import (
-    DatabaseException,
-    AgentNotFoundException,
     AgentNameAlreadyExistsException,
+    AgentNotFoundException,
+    DatabaseException,
 )
+from agent_manager.models.agent import Agent, AgentConfig
 
 logger = logging.getLogger(__name__)
 

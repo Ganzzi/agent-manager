@@ -4,8 +4,8 @@ import logging
 from typing import Any, Dict, List, Optional
 from uuid import UUID
 
-from agent_manager.database.postgres_manager import PostgresManager
 from agent_manager.database.dependency_repository import DependencyRepository
+from agent_manager.database.postgres_manager import PostgresManager
 from agent_manager.models.dependency import Dependency, DependencyType
 
 logger = logging.getLogger(__name__)

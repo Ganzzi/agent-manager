@@ -1,23 +1,23 @@
 """Agent manager for dynamic agent lifecycle operations."""
 
 import logging
+import os
 from typing import Any, Dict, List, Optional
 from uuid import UUID
 
 from pydantic_ai.messages import ModelMessage
 
-from agent_manager.database.postgres_manager import PostgresManager
+# Import to register built-in tools
+import agent_manager.tools  # noqa: F401
+from agent_manager.core.deps_models import AgentDeps
 from agent_manager.database.agent_repository import AgentRepository
 from agent_manager.database.dependency_repository import DependencyRepository
+from agent_manager.database.postgres_manager import PostgresManager
+from agent_manager.exceptions import AgentManagerException
 from agent_manager.models.agent import Agent, AgentConfig
 from agent_manager.providers.agent_provider import AgentProvider
 from agent_manager.providers.model_provider import ModelProvider
 from agent_manager.providers.tool_provider import ToolProvider
-from agent_manager.core.deps_models import AgentDeps
-from agent_manager.exceptions import AgentManagerException
-
-# Import to register built-in tools
-import agent_manager.tools  # noqa: F401
 
 logger = logging.getLogger(__name__)
 
@@ -37,12 +37,20 @@ class AgentManager:
         tool_provider: Optional[ToolProvider] = None,
     ):
         """
-        Initialize agent manager.
+        Initialize agent manager with v0.2 services.
+
+        This initializes:
+        1. Core database and repository managers
+        2. Agent LLM and tool providers
+        3. v0.2 external services (AgentMem, ContextBridge, DocVaultSDK)
 
         Args:
             db_manager: PostgreSQL connection manager
             model_provider: Optional custom model provider
             tool_provider: Optional custom tool provider
+
+        Raises:
+            AgentManagerException: If required v0.2 service initialization fails
         """
         self.db_manager = db_manager
         self.agent_repository = AgentRepository(db_manager)
@@ -53,7 +61,175 @@ class AgentManager:
         self.tool_provider = tool_provider or ToolProvider()
         self.agent_provider = AgentProvider(self.model_provider, self.tool_provider)
 
-        logger.debug("AgentManager initialized")
+        # Initialize v0.2 services
+        self._agent_mem = None
+        self._context_bridge = None
+        self._doc_vault = None
+
+        self._initialize_v02_services()
+
+        logger.debug("AgentManager initialized with v0.2 services")
+
+    def _initialize_v02_services(self) -> None:
+        """
+        Initialize v0.2 external services based on environment configuration.
+
+        Initializes:
+        - AgentMem (agent-reminiscence) for memory management
+        - ContextBridge for documentation search
+        - DocVaultSDK for document management
+
+        Logs warnings if packages are not installed, but does not fail.
+        Raises AgentManagerException if initialization fails for installed packages.
+        """
+        # Initialize AgentMem (agent-reminiscence)
+        if self._should_initialize_agent_mem():
+            try:
+                from agent_reminiscence import AgentMem
+                from agent_reminiscence.config import Config
+
+                logger.debug("Initializing AgentMem...")
+                config = Config(
+                    postgres_host=os.getenv("AGENT_MEM_POSTGRES_HOST", "localhost"),
+                    postgres_port=int(os.getenv("AGENT_MEM_POSTGRES_PORT", "5432")),
+                    postgres_user=os.getenv("AGENT_MEM_POSTGRES_USER", "postgres"),
+                    postgres_password=os.getenv("AGENT_MEM_POSTGRES_PASSWORD", "postgres"),
+                    postgres_db=os.getenv("AGENT_MEM_POSTGRES_DB", "agent_mem"),
+                    neo4j_uri=os.getenv("AGENT_MEM_NEO4J_URI", "bolt://localhost:7687"),
+                    neo4j_user=os.getenv("AGENT_MEM_NEO4J_USER", "neo4j"),
+                    neo4j_password=os.getenv(
+                        "AGENT_MEM_NEO4J_PASSWORD", "neo4j_password_change_me"
+                    ),
+                    neo4j_database=os.getenv("AGENT_MEM_NEO4J_DATABASE", "neo4j"),
+                    ollama_base_url=os.getenv(
+                        "AGENT_MEM_OLLAMA_BASE_URL", "http://localhost:11434"
+                    ),
+                    embedding_model=os.getenv("AGENT_MEM_EMBEDDING_MODEL", "nomic-embed-text"),
+                    vector_dimension=int(os.getenv("AGENT_MEM_VECTOR_DIMENSION", "768")),
+                    er_extractor_agent_model=os.getenv(
+                        "AGENT_MEM_ER_EXTRACTOR_AGENT_MODEL", "google:gemini-2.5-flash"
+                    ),
+                    memorizer_agent_model=os.getenv(
+                        "AGENT_MEM_MEMORIZER_AGENT_MODEL", "google:gemini-2.5-flash"
+                    ),
+                    memory_update_agent_model=os.getenv(
+                        "AGENT_MEM_MEMORY_UPDATE_AGENT_MODEL", "google:gemini-2.5-flash"
+                    ),
+                    memory_retrieve_agent_model=os.getenv(
+                        "AGENT_MEM_MEMORY_RETRIEVE_AGENT_MODEL", "google:gemini-2.5-flash"
+                    ),
+                    agent_temperature=float(os.getenv("AGENT_MEM_TEMPERATURE", "0.6")),
+                    agent_retries=int(os.getenv("AGENT_MEM_RETRIES", "3")),
+                    openai_api_key=os.getenv("OPENAI_API_KEY"),
+                    anthropic_api_key=os.getenv("ANTHROPIC_API_KEY"),
+                    google_api_key=os.getenv("GOOGLE_API_KEY"),
+                    grok_api_key=os.getenv("XAI_API_KEY"),
+                )
+                self._agent_mem = AgentMem(config=config)
+                logger.info("✓ AgentMem initialized successfully")
+            except ImportError:
+                logger.warning(
+                    "agent-reminiscence package not installed. "
+                    "Memory tools will not be available. "
+                    "Install with: pip install agent-reminiscence"
+                )
+            except Exception as e:
+                logger.error(f"Failed to initialize AgentMem: {e}")
+                raise AgentManagerException(f"AgentMem initialization failed: {e}") from e
+
+        # Initialize ContextBridge (context-bridge)
+        if self._should_initialize_context_bridge():
+            try:
+                from context_bridge import ContextBridge
+                from context_bridge.config import Config
+
+                logger.debug("Initializing ContextBridge...")
+                config = Config(
+                    postgres_host=os.getenv("CONTEXT_BRIDGE_POSTGRES_HOST", "localhost"),
+                    postgres_port=int(os.getenv("CONTEXT_BRIDGE_POSTGRES_PORT", "5432")),
+                    postgres_user=os.getenv("CONTEXT_BRIDGE_POSTGRES_USER", "postgres"),
+                    postgres_password=os.getenv("CONTEXT_BRIDGE_POSTGRES_PASSWORD", "postgres"),
+                    postgres_db=os.getenv("CONTEXT_BRIDGE_POSTGRES_DB", "context_bridge"),
+                    ollama_base_url=os.getenv(
+                        "CONTEXT_BRIDGE_OLLAMA_BASE_URL", "http://localhost:11434"
+                    ),
+                    embedding_model=os.getenv(
+                        "CONTEXT_BRIDGE_EMBEDDING_MODEL", "nomic-embed-text:latest"
+                    ),
+                    vector_dimension=int(os.getenv("CONTEXT_BRIDGE_VECTOR_DIMENSION", "768")),
+                    similarity_threshold=float(
+                        os.getenv("CONTEXT_BRIDGE_SIMILARITY_THRESHOLD", "0.7")
+                    ),
+                    bm25_weight=float(os.getenv("CONTEXT_BRIDGE_BM25_WEIGHT", "0.3")),
+                    vector_weight=float(os.getenv("CONTEXT_BRIDGE_VECTOR_WEIGHT", "0.7")),
+                    chunk_size=int(os.getenv("CONTEXT_BRIDGE_CHUNK_SIZE", "2000")),
+                )
+                self._context_bridge = ContextBridge(config=config)
+                logger.info("✓ ContextBridge initialized successfully")
+            except ImportError:
+                logger.warning(
+                    "context-bridge package not installed. "
+                    "Documentation tools will not be available. "
+                    "Install with: pip install context-bridge"
+                )
+            except Exception as e:
+                logger.error(f"Failed to initialize ContextBridge: {e}")
+                raise AgentManagerException(f"ContextBridge initialization failed: {e}") from e
+
+        # Initialize DocVaultSDK (doc-vault)
+        if self._should_initialize_doc_vault():
+            try:
+                from doc_vault import DocVaultSDK
+                from doc_vault.config import Config
+
+                logger.debug("Initializing DocVaultSDK...")
+                config = Config(
+                    postgres_host=os.getenv("DOC_VAULT_POSTGRES_HOST", "localhost"),
+                    postgres_port=int(os.getenv("DOC_VAULT_POSTGRES_PORT", "5432")),
+                    postgres_user=os.getenv("DOC_VAULT_POSTGRES_USER", "postgres"),
+                    postgres_password=os.getenv("DOC_VAULT_POSTGRES_PASSWORD", "postgres"),
+                    postgres_db=os.getenv("DOC_VAULT_POSTGRES_DB", "doc_vault"),
+                    postgres_ssl=os.getenv("DOC_VAULT_POSTGRES_SSL", "disable"),
+                    minio_endpoint=os.getenv("DOC_VAULT_MINIO_ENDPOINT", "localhost:9000"),
+                    minio_access_key=os.getenv("DOC_VAULT_MINIO_ACCESS_KEY", "minioadmin"),
+                    minio_secret_key=os.getenv("DOC_VAULT_MINIO_SECRET_KEY", "minioadmin"),
+                    minio_secure=os.getenv("DOC_VAULT_MINIO_SECURE", "false").lower() == "true",
+                    bucket_prefix=os.getenv("DOC_VAULT_BUCKET_PREFIX", "doc-vault"),
+                )
+                self._doc_vault = DocVaultSDK(config=config)
+                logger.info("✓ DocVaultSDK initialized successfully")
+            except ImportError:
+                logger.warning(
+                    "doc-vault package not installed. "
+                    "Document tools will not be available. Install with: pip install doc-vault"
+                )
+            except Exception as e:
+                logger.error(f"Failed to initialize DocVaultSDK: {e}")
+                raise AgentManagerException(f"DocVaultSDK initialization failed: {e}") from e
+
+    def _should_initialize_agent_mem(self) -> bool:
+        """Check if AgentMem should be initialized based on environment."""
+        # Initialize if explicitly enabled via environment variable
+        return (
+            os.getenv("AGENT_MEM_POSTGRES_HOST") is not None
+            or os.getenv("AGENT_MEM_NEO4J_URI") is not None
+        )
+
+    def _should_initialize_context_bridge(self) -> bool:
+        """Check if ContextBridge should be initialized based on environment."""
+        # Initialize if explicitly enabled via environment variable
+        return (
+            os.getenv("CONTEXT_BRIDGE_POSTGRES_HOST") is not None
+            or os.getenv("CONTEXT_BRIDGE_OLLAMA_BASE_URL") is not None
+        )
+
+    def _should_initialize_doc_vault(self) -> bool:
+        """Check if DocVaultSDK should be initialized based on environment."""
+        # Initialize if explicitly enabled via environment variable
+        return (
+            os.getenv("DOC_VAULT_POSTGRES_HOST") is not None
+            or os.getenv("DOC_VAULT_MINIO_ENDPOINT") is not None
+        )
 
     async def create(
         self,
@@ -218,8 +394,9 @@ class AgentManager:
         This method:
         1. Loads agent configuration from database
         2. Builds a pydantic-ai Agent instance with proper model and tools
-        3. Executes the agent with the user prompt
-        4. Returns the result and updated message history
+        3. Uses pre-initialized v0.2 services (initialized at AgentManager creation)
+        4. Executes the agent with the user prompt
+        5. Returns the result and updated message history
 
         Args:
             agent_id: Agent UUID
@@ -251,11 +428,15 @@ class AgentManager:
                 tools=agent_model.tools,
             )
 
-            # Create dependencies with repository access
-            # We need to pass the repository so the load_dependency tool can access it
-            deps = AgentDeps(agent_id=agent_id, org=agent_model.org)
-            # Add repository to deps (this is a workaround for accessing it in tools)
-            deps._dependency_repository = self.dependency_repository  # type: ignore
+            # Create dependencies with pre-initialized v0.2 services
+            deps = AgentDeps(
+                agent_id=agent_id,
+                org=agent_model.org,
+                _dependency_repository=self.dependency_repository,
+                _agent_mem=self._agent_mem,
+                _context_bridge=self._context_bridge,
+                _doc_vault=self._doc_vault,
+            )
 
             # Run agent
             if output_type:

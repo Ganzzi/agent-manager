@@ -1,5 +1,8 @@
 services:
-  postgres:
+  # ========================================================================
+  # Agent Manager Database (PostgreSQL)
+  # ========================================================================
+  agent_manager_postgres:
     image: tensorchord/vchord-suite:pg16-latest
     container_name: agent_manager_postgres
     restart: unless-stopped
@@ -12,7 +15,7 @@ services:
       - "${POSTGRES_PORT:-5433}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./src/agent_manager/sql:/docker-entrypoint-initdb.d:ro
+      - ./agent_manager/database/schema:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-agent_manager}"]
       interval: 10s
@@ -21,10 +24,175 @@ services:
     networks:
       - agent_manager_network
 
+  # ========================================================================
+  # Agent Mem Services (PostgreSQL + Neo4j + Ollama)
+  # ========================================================================
+  agent_mem_postgres:
+    image: tensorchord/vchord-suite:pg16-latest
+    container_name: agent_mem_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${AGENT_MEM_POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${AGENT_MEM_POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${AGENT_MEM_POSTGRES_DB:-agent_mem}
+      POSTGRES_INITDB_ARGS: "-E UTF8"
+    ports:
+      - "${AGENT_MEM_POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - agent_mem_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${AGENT_MEM_POSTGRES_USER:-postgres} -d ${AGENT_MEM_POSTGRES_DB:-agent_mem}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - agent_mem_network
+
+  agent_mem_neo4j:
+    image: neo4j:5.15-community
+    container_name: agent_mem_neo4j
+    restart: unless-stopped
+    environment:
+      NEO4J_AUTH: ${AGENT_MEM_NEO4J_USER:-neo4j}/${AGENT_MEM_NEO4J_PASSWORD:-neo4j_password_change_me}
+      NEO4J_PLUGINS: '["apoc"]'
+      NEO4J_dbms_security_procedures_unrestricted: apoc.*
+      NEO4J_dbms_memory_pagecache_size: 512M
+      NEO4J_dbms_memory_heap_initial__size: 512M
+      NEO4J_dbms_memory_heap_max__size: 1G
+    ports:
+      - "7687:7687"  # Bolt protocol
+      - "7474:7474"  # HTTP
+    volumes:
+      - agent_mem_neo4j_data:/data
+      - agent_mem_neo4j_logs:/logs
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u ${AGENT_MEM_NEO4J_USER:-neo4j} -p ${AGENT_MEM_NEO4J_PASSWORD:-neo4j_password_change_me} 'RETURN 1'"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - agent_mem_network
+
+  agent_mem_ollama:
+    image: ollama/ollama:latest
+    container_name: agent_mem_ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ${OLLAMA_HOST_VOLUME_PATH:-./ollama_data}:/root/.ollama
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - agent_mem_network
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  # ========================================================================
+  # Context Bridge Services (PostgreSQL + Ollama)
+  # ========================================================================
+  context_bridge_postgres:
+    image: tensorchord/vchord-suite:pg16-latest
+    container_name: context_bridge_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${CONTEXT_BRIDGE_POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${CONTEXT_BRIDGE_POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${CONTEXT_BRIDGE_POSTGRES_DB:-context_bridge}
+      POSTGRES_INITDB_ARGS: "-E UTF8"
+    ports:
+      - "5434:5432"  # Avoid port conflict with agent_mem_postgres
+    volumes:
+      - context_bridge_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${CONTEXT_BRIDGE_POSTGRES_USER:-postgres} -d ${CONTEXT_BRIDGE_POSTGRES_DB:-context_bridge}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - context_bridge_network
+
+  # ========================================================================
+  # Doc Vault Services (PostgreSQL + MinIO)
+  # ========================================================================
+  doc_vault_postgres:
+    image: tensorchord/vchord-suite:pg16-latest
+    container_name: doc_vault_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DOC_VAULT_POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${DOC_VAULT_POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${DOC_VAULT_POSTGRES_DB:-doc_vault}
+      POSTGRES_INITDB_ARGS: "-E UTF8"
+    ports:
+      - "5435:5432"  # Avoid port conflict with other postgres instances
+    volumes:
+      - doc_vault_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DOC_VAULT_POSTGRES_USER:-postgres} -d ${DOC_VAULT_POSTGRES_DB:-doc_vault}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - doc_vault_network
+
+  doc_vault_minio:
+    image: minio/minio:latest
+    container_name: doc_vault_minio
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: ${DOC_VAULT_MINIO_ACCESS_KEY:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${DOC_VAULT_MINIO_SECRET_KEY:-minioadmin}
+    ports:
+      - "9000:9000"     # S3 API
+      - "9001:9001"     # Web console
+    volumes:
+      - doc_vault_minio_data:/data
+    command: minio server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - doc_vault_network
+
 volumes:
+  # Agent Manager
   postgres_data:
+    driver: local
+  # Agent Mem
+  agent_mem_postgres_data:
+    driver: local
+  agent_mem_neo4j_data:
+    driver: local
+  agent_mem_neo4j_logs:
+    driver: local
+  # Context Bridge
+  context_bridge_postgres_data:
+    driver: local
+  # Doc Vault
+  doc_vault_postgres_data:
+    driver: local
+  doc_vault_minio_data:
     driver: local
 
 networks:
   agent_manager_network:
+    driver: bridge
+  agent_mem_network:
+    driver: bridge
+  context_bridge_network:
+    driver: bridge
+  doc_vault_network:
     driver: bridge

@@ -1,14 +1,15 @@
 ﻿"""Pytest configuration and fixtures for testing."""
 
-import pytest
 import asyncio
-from typing import AsyncGenerator
 import os
+from typing import AsyncGenerator
+
+import pytest
 
 from agent_manager.config import Config, DatabaseConfig
-from agent_manager.database.postgres_manager import PostgresManager
 from agent_manager.core.agent_manager import AgentManager
 from agent_manager.core.dependency_manager import DependencyManager
+from agent_manager.database.postgres_manager import PostgresManager
 
 
 @pytest.fixture(scope="session")
@@ -41,11 +42,11 @@ async def db_manager(test_config: Config) -> AsyncGenerator[PostgresManager, Non
     # For unit tests, return a mock manager
     if not os.getenv("INTEGRATION_TESTS"):
         # Return a mock for unit tests with proper async context manager support
-        from unittest.mock import AsyncMock, MagicMock
-        from contextlib import asynccontextmanager
-        from uuid import uuid4
-        from datetime import datetime
         import json
+        from contextlib import asynccontextmanager
+        from datetime import datetime
+        from unittest.mock import AsyncMock, MagicMock
+        from uuid import uuid4
 
         mock_manager = MagicMock()
 
@@ -116,8 +117,9 @@ async def db_manager(test_config: Config) -> AsyncGenerator[PostgresManager, Non
                     # Check for unique constraint violation
                     for existing in agents_store.values():
                         if existing.get("name") == name and existing.get("org") == org:
-                            # Raise a mock exception that will be caught as a unique constraint error
-                            error = Exception("duplicate key value violates unique constraint")
+                            # Raise mock exception (unique constraint)
+                            msg = "duplicate key value violates unique constraint"
+                            error = Exception(msg)
                             raise error
 
                     agent_id = uuid4()
@@ -126,7 +128,7 @@ async def db_manager(test_config: Config) -> AsyncGenerator[PostgresManager, Non
                     if isinstance(config_dict, str):
                         try:
                             config_dict = json.loads(config_dict)
-                        except:
+                        except (ValueError, json.JSONDecodeError):
                             config_dict = {}
                     row = {
                         "id": agent_id,
@@ -153,8 +155,9 @@ async def db_manager(test_config: Config) -> AsyncGenerator[PostgresManager, Non
                             and existing.get("org") == org
                             and existing.get("type") == dep_type
                         ):
-                            # Raise a mock exception that will be caught as a unique constraint error
-                            error = Exception("duplicate key value violates unique constraint")
+                            # Raise mock exception (unique constraint)
+                            msg = "duplicate key value violates unique constraint"
+                            error = Exception(msg)
                             raise error
 
                     dep_id = uuid4()
@@ -163,7 +166,7 @@ async def db_manager(test_config: Config) -> AsyncGenerator[PostgresManager, Non
                     if isinstance(metadata, str):
                         try:
                             metadata = json.loads(metadata)
-                        except:
+                        except (ValueError, json.JSONDecodeError):
                             metadata = {}
                     row = {
                         "id": dep_id,
@@ -205,7 +208,8 @@ async def db_manager(test_config: Config) -> AsyncGenerator[PostgresManager, Non
                 type_check = "type = $2" in lower_query
                 org_check = "org = $3" in lower_query
                 print(
-                    f"[DEBUG] Checking specific handler: name={name_check}, type={type_check}, org={org_check}"
+                    f"[DEBUG] Checking specific handler: "
+                    f"name={name_check}, type={type_check}, org={org_check}"
                 )
                 if (
                     "select" in lower_query
@@ -227,9 +231,9 @@ async def db_manager(test_config: Config) -> AsyncGenerator[PostgresManager, Non
                             and dep.get("type") == dep_type
                             and dep.get("org") == org
                         ):
-                            print(f"[DEBUG] FOUND!")
+                            print("[DEBUG] FOUND!")
                             return MagicMock(result=MagicMock(return_value=[dep]))
-                    print(f"[DEBUG] NOT FOUND!")
+                    print("[DEBUG] NOT FOUND!")
                     return MagicMock(result=MagicMock(return_value=[]))
 
                 # SELECT all agents/dependencies (list queries)

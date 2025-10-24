@@ -4,8 +4,26 @@
 
 Agent Manager is an open-source Python package that enables runtime creation, configuration, and execution of AI agents with persistent storage in PostgreSQL. Build, manage, and run AI agents across multiple LLM providers (OpenAI, Anthropic, Google, XAI) with a simple, intuitive API.
 
+## Current Status
+
+| Version | Status | Phase | Progress |
+|---------|--------|-------|----------|
+| **v0.1** | ✅ Released | Complete | Stable, production-ready |
+| **v0.2** | 🚀 In Development | Phase 3b - Code Quality | 5/6 phases complete |
+
+### v0.2 Development Progress
+
+- ✅ **Phase 1:** 10 built-in tools implemented (847 lines)
+- ✅ **Phase 2:** Dependency injection for external services (147 lines)
+- ✅ **Phase 3:** 22 comprehensive unit tests (248 lines)
+- ✅ **Phase 3b:** Code quality pass - **42 violations fixed, 0 remaining**
+- ⏳ **Phase 4:** Integration testing with Docker (Next)
+- ⏳ **Phase 5:** Examples and documentation updates
+- ⏳ **Phase 6:** Release v0.2.0
+
 ## Features
 
+### v0.1 Core Features
 - 🚀 **Dynamic Agent Management**: Create, update, delete, and list agents at runtime
 - 🤖 **Multi-Provider Support**: OpenAI, Anthropic, Google (Gemini), and XAI (Grok)
 - 💾 **PostgreSQL Storage**: Persistent agent configuration and dependencies
@@ -14,6 +32,14 @@ Agent Manager is an open-source Python package that enables runtime creation, co
 - 🎯 **Type-Safe**: Full type hints with Pydantic models
 - ⚡ **Async-First**: Built on asyncio for high performance
 - 🧪 **Testable**: Comprehensive test suite with pydantic-ai TestModel support
+
+### v0.2 New Features (Built-in Tools) - In Development
+- 🧠 **Memory Management**: Create and manage agent memories with Neo4j graph storage
+- 📚 **Documentation Search**: Hybrid vector + BM25 search across documentation
+- 📄 **Document Management**: Upload, version, and manage documents in S3-compatible storage
+- 🔍 **AI-Powered Search**: Vector embeddings with Ollama for semantic search
+- 📊 **Integrated Tools**: 10 built-in tools available to agents
+- 🐳 **Docker Support**: Complete docker-compose stack for all v0.2 services
 
 ## Quick Start
 
@@ -208,7 +234,7 @@ await dependency_manager.delete(dependency_id=dep_id)
 
 ## Tools
 
-### load_dependency Tool
+### v0.1: load_dependency Tool
 
 Agents can load dependencies using the built-in tool:
 
@@ -222,6 +248,63 @@ The tool automatically:
 - Validates dependency exists
 - Returns content to the LLM
 - Handles errors gracefully
+
+### v0.2: Memory Tools
+
+Agents can create and manage structured memories:
+
+```python
+# Create memory for task tracking
+"Create a memory to track my research project"
+
+# Update memory sections
+"Add these findings to my research memory"
+
+# Search memories with AI synthesis
+"What are my key findings from the research?"
+```
+
+Available functions:
+- `memory_get_active()` - Get all active memories
+- `memory_create()` - Create memory with template
+- `memory_update_sections()` - Batch update sections
+- `memory_search()` - Search with AI synthesis
+
+### v0.2: Documentation Tools
+
+Agents can search and retrieve documentation:
+
+```python
+# Find documentation sources
+"Find the pydantic-ai documentation"
+
+# Search with hybrid (vector + keyword) search
+"How do I create tools in pydantic-ai?"
+```
+
+Available functions:
+- `documentation_find()` - Find docs by name/version
+- `documentation_search()` - Hybrid search (vector + BM25)
+
+### v0.2: Document Management Tools
+
+Agents can upload, download, and manage documents:
+
+```python
+# Upload documents
+"Save this report to the document vault"
+
+# Retrieve documents
+"Download the Q3 report and summarize it"
+
+# Manage versions
+"Compare the draft and final versions of the report"
+```
+
+Available functions:
+- `document_upload()` - Upload with versioning
+- `document_download()` - Retrieve specific version
+- `document_delete()` - Delete document
 
 ## Development
 
@@ -274,11 +357,20 @@ mypy agent_manager/
 
 ## Examples
 
+### v0.1 Examples
+
 See the [examples/](examples/) directory for complete examples:
 
 - `basic_usage.py` - Simple agent creation and execution
 - `multi_agent.py` - Multiple agents working together
 - `dependency_workflow.py` - Using dependencies in agent workflows
+
+### v0.2 Examples (New)
+
+- `memory_workflow.py` - Agent using memories for task tracking
+- `documentation_search.py` - Agent searching documentation
+- `document_management.py` - Agent uploading and managing documents
+- `integrated_workflow.py` - Complete workflow using all v0.2 tools
 
 ## Documentation
 
@@ -333,10 +425,14 @@ MIT License - see [LICENSE](LICENSE) file for details.
 
 ## Roadmap
 
-- [x] v0.1: Core agent management and multi-provider support
-- [ ] v0.2: Built-in tools (memories, documents, file system integration)
-- [ ] v0.3: Multi-agent and messaging tools
-- [ ] v0.4: Web UI admin
+- [x] **v0.1:** Core agent management and multi-provider support
+  - ✅ Released and stable
+- [🚀 **v0.2:** Built-in tools (memories, documents, documentation search)
+  - ✅ Phase 1-3b: Tools, injection, tests, code quality complete
+  - ⏳ Phase 4-6: Integration, examples, release (in progress)
+- [ ] **v0.3:** Multi-agent communication and messaging
+- [ ] **v0.4:** Web UI dashboard and admin
+- [ ] **v0.5:** Advanced memory consolidation and analytics
 
 ---
 

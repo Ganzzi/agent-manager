@@ -4,12 +4,13 @@ Allows agents to access stored dependencies by name and type.
 """
 
 import logging
-from pydantic_ai import RunContext, ModelRetry
+
+from pydantic_ai import ModelRetry, RunContext
 
 from agent_manager.core.deps_models import AgentDeps
-from agent_manager.models.dependency import DependencyType
 from agent_manager.database.dependency_repository import DependencyRepository
 from agent_manager.exceptions import DependencyNotFoundException
+from agent_manager.models.dependency import DependencyType
 
 logger = logging.getLogger(__name__)
 
@@ -71,10 +72,11 @@ async def load_dependency(
     except DependencyNotFoundException as e:
         error_msg = (
             f"Dependency '{name}' of type '{type}' was not found. "
-            f"Please verify the name and type are correct, or ask the user to provide the information another way."
+            f"Please verify the name and type are correct, "
+            f"or ask the user to provide the information another way."
         )
         logger.warning(
-            f"Agent {ctx.deps.agent_id} failed to load dependency '{name}' ({type}): {e}"
+            f"Agent {ctx.deps.agent_id} failed to load dependency " f"'{name}' ({type}): {e}"
         )
         raise ModelRetry(error_msg) from e
 
