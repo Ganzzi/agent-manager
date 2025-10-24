@@ -218,8 +218,10 @@ class AgentManager:
         This method:
         1. Loads agent configuration from database
         2. Builds a pydantic-ai Agent instance with proper model and tools
-        3. Executes the agent with the user prompt
-        4. Returns the result and updated message history
+        3. Initializes v0.2 services if tools require them (memory, docs, etc.)
+        4. Executes the agent with the user prompt
+        5. Cleans up external services
+        6. Returns the result and updated message history
 
         Args:
             agent_id: Agent UUID
@@ -239,10 +241,58 @@ class AgentManager:
             print(result)
             ```
         """
+        # v0.2 services (initialized conditionally)
+        agent_mem = None
+        context_bridge = None
+        doc_vault = None
+
         try:
             # Load agent from database
             agent_model = await self.agent_repository.get(agent_id)
             logger.info(f"Running agent '{agent_model.name}' (ID: {agent_id})")
+
+            # v0.2: Initialize external services if memory/documentation tools are used
+            if self._requires_v02_services(agent_model.tools):
+                logger.debug(f"Agent {agent_id} requires v0.2 services, initializing...")
+                
+                # Initialize memory service (agent-reminiscence)
+                if "memory_get_active" in agent_model.tools or "memory_create" in agent_model.tools or "memory_search" in agent_model.tools:
+                    try:
+                        from agent_reminiscence import AgentMem
+                        from agent_reminiscence.config import get_config
+                        
+                        agent_mem = AgentMem(config=get_config())
+                        await agent_mem.initialize()
+                        logger.debug(f"AgentMem initialized for agent {agent_id}")
+                    except ImportError:
+                        logger.warning("agent-reminiscence not installed, memory tools unavailable")
+                    except Exception as e:
+                        logger.error(f"Failed to initialize AgentMem: {e}")
+
+                # Initialize documentation service (context-bridge)
+                if "documentation_find" in agent_model.tools or "documentation_search" in agent_model.tools:
+                    try:
+                        from context_bridge import ContextBridge
+                        
+                        context_bridge = ContextBridge()
+                        await context_bridge.initialize()
+                        logger.debug(f"ContextBridge initialized for agent {agent_id}")
+                    except ImportError:
+                        logger.warning("context-bridge not installed, documentation tools unavailable")
+                    except Exception as e:
+                        logger.error(f"Failed to initialize ContextBridge: {e}")
+
+                # Initialize document service (docvault-sdk)
+                if "document_upload" in agent_model.tools or "document_download" in agent_model.tools or "document_delete" in agent_model.tools:
+                    try:
+                        from docvault_sdk import DocVaultSDK
+                        
+                        doc_vault = DocVaultSDK()
+                        logger.debug(f"DocVaultSDK initialized for agent {agent_id}")
+                    except ImportError:
+                        logger.warning("docvault-sdk not installed, document tools unavailable")
+                    except Exception as e:
+                        logger.error(f"Failed to initialize DocVaultSDK: {e}")
 
             # Build pydantic-ai Agent instance
             agent = self.agent_provider.build_agent(
@@ -251,11 +301,15 @@ class AgentManager:
                 tools=agent_model.tools,
             )
 
-            # Create dependencies with repository access
-            # We need to pass the repository so the load_dependency tool can access it
-            deps = AgentDeps(agent_id=agent_id, org=agent_model.org)
-            # Add repository to deps (this is a workaround for accessing it in tools)
-            deps._dependency_repository = self.dependency_repository  # type: ignore
+            # Create dependencies with v0.2 services
+            deps = AgentDeps(
+                agent_id=agent_id,
+                org=agent_model.org,
+                _dependency_repository=self.dependency_repository,
+                _agent_mem=agent_mem,
+                _context_bridge=context_bridge,
+                _doc_vault=doc_vault,
+            )
 
             # Run agent
             if output_type:
@@ -286,3 +340,52 @@ class AgentManager:
         except Exception as e:
             logger.error(f"Failed to run agent {agent_id}: {e}")
             raise AgentManagerException(f"Agent execution failed: {e}") from e
+
+        finally:
+            # v0.2: Cleanup external services
+            if agent_mem:
+                try:
+                    if hasattr(agent_mem, 'close'):
+                        await agent_mem.close()
+                    logger.debug(f"AgentMem cleanup completed for agent {agent_id}")
+                except Exception as e:
+                    logger.error(f"Error cleaning up AgentMem: {e}")
+
+            if context_bridge:
+                try:
+                    if hasattr(context_bridge, 'close'):
+                        await context_bridge.close()
+                    logger.debug(f"ContextBridge cleanup completed for agent {agent_id}")
+                except Exception as e:
+                    logger.error(f"Error cleaning up ContextBridge: {e}")
+
+            if doc_vault:
+                try:
+                    if hasattr(doc_vault, 'close'):
+                        await doc_vault.close()
+                    logger.debug(f"DocVaultSDK cleanup completed for agent {agent_id}")
+                except Exception as e:
+                    logger.error(f"Error cleaning up DocVaultSDK: {e}")
+
+    def _requires_v02_services(self, tools: List[str]) -> bool:
+        """
+        Check if agent requires v0.2 services based on tools.
+
+        Args:
+            tools: List of tool names available to agent
+
+        Returns:
+            True if any v0.2 tools are present
+        """
+        v02_tools = {
+            "memory_get_active",
+            "memory_create",
+            "memory_update_sections",
+            "memory_search",
+            "documentation_find",
+            "documentation_search",
+            "document_upload",
+            "document_download",
+            "document_delete",
+        }
+        return any(tool in v02_tools for tool in tools)
