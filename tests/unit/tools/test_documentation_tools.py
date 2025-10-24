@@ -105,11 +105,7 @@ async def test_documentation_search_with_document_id(agent_deps):
     ctx = MagicMock(spec=RunContext)
     ctx.deps = agent_deps
 
-    result = await documentation_search(
-        ctx,
-        query="test query",
-        document_id=42
-    )
+    result = await documentation_search(ctx, query="test query", document_id=42)
 
     assert result == expected_results
     call_args = agent_deps._context_bridge.search_content.call_args
@@ -126,11 +122,7 @@ async def test_documentation_search_with_weights(agent_deps):
     ctx.deps = agent_deps
 
     result = await documentation_search(
-        ctx,
-        query="test",
-        vector_weight=0.7,
-        bm25_weight=0.3,
-        limit=15
+        ctx, query="test", vector_weight=0.7, bm25_weight=0.3, limit=15
     )
 
     assert result == expected_results

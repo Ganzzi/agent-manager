@@ -21,18 +21,14 @@ async def test_document_upload_success(agent_deps):
         "version": 1,
         "url": "http://vault/docs/123",
         "created_at": "2025-10-24T00:00:00Z",
-        "metadata": {}
+        "metadata": {},
     }
     agent_deps._doc_vault.upload.return_value = expected_response
 
     ctx = MagicMock(spec=RunContext)
     ctx.deps = agent_deps
 
-    result = await document_upload(
-        ctx,
-        file_path="/path/to/report.pdf",
-        name="Q4 Report"
-    )
+    result = await document_upload(ctx, file_path="/path/to/report.pdf", name="Q4 Report")
 
     assert result == expected_response
     agent_deps._doc_vault.upload.assert_called_once()
@@ -53,7 +49,7 @@ async def test_document_upload_with_metadata(agent_deps):
         file_path="/path/to/report.pdf",
         name="Q4 Report",
         document_type="report",
-        metadata=metadata
+        metadata=metadata,
     )
 
     assert result == expected_response
@@ -97,7 +93,7 @@ async def test_document_download_success(agent_deps):
         "name": "report.pdf",
         "document_type": "report",
         "version": 1,
-        "created_at": "2025-10-24T00:00:00Z"
+        "created_at": "2025-10-24T00:00:00Z",
     }
     agent_deps._doc_vault.download.return_value = expected_response
 

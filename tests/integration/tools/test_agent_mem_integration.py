@@ -21,7 +21,7 @@ class TestAgentMemIntegration:
     async def test_memory_service_initialized(self, agent_manager: AgentManager):
         """Verify AgentMem service is initialized with real backend."""
         assert agent_manager._agent_mem is not None, "AgentMem should be initialized"
-        
+
         # Verify connection to services
         assert agent_manager._agent_mem._agent_repository is not None
         assert agent_manager._agent_mem._db_manager is not None
@@ -30,14 +30,14 @@ class TestAgentMemIntegration:
         """Verify memory tools are available in agent."""
         # Create agent with memory tools
         from agent_manager.tools import TOOL_REGISTRY
-        
+
         memory_tools = [
             "memory_get_active",
             "memory_create",
             "memory_update_sections",
             "memory_search",
         ]
-        
+
         for tool_name in memory_tools:
             assert tool_name in TOOL_REGISTRY, f"{tool_name} should be registered"
 
@@ -47,7 +47,9 @@ class TestAgentMemIntegration:
         # but doesn't require setting up data
         assert agent_manager._agent_mem is not None
 
-    @pytest.mark.skip(reason="Requires agent execution context - implement in agent execution tests")
+    @pytest.mark.skip(
+        reason="Requires agent execution context - implement in agent execution tests"
+    )
     async def test_agent_can_create_memory(self, agent_manager: AgentManager):
         """Test agent can create memory via memory_create tool."""
         # Create agent with memory tools
@@ -79,15 +81,15 @@ class TestAgentMemServiceHealth:
         """Verify AgentMem config loaded from environment variables."""
         if agent_manager._agent_mem is None:
             pytest.skip("AgentMem not initialized (env vars not set)")
-        
+
         # Verify config exists
-        assert hasattr(agent_manager._agent_mem, '_config')
+        assert hasattr(agent_manager._agent_mem, "_config")
 
     async def test_agent_mem_database_connection(self, agent_manager: AgentManager):
         """Verify AgentMem can connect to PostgreSQL and Neo4j."""
         if agent_manager._agent_mem is None:
             pytest.skip("AgentMem not initialized")
-        
+
         # Services initialized successfully if no exceptions
         assert True
 
@@ -114,6 +116,6 @@ class TestAgentMemErrorHandling:
         """Test memory tool handles invalid context gracefully."""
         if agent_manager._agent_mem is None:
             pytest.skip("AgentMem not initialized")
-        
+
         # Tools should handle RunContext errors gracefully
         pass

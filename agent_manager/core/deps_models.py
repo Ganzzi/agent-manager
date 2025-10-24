@@ -8,7 +8,7 @@ if TYPE_CHECKING:
     from agent_manager.database.dependency_repository import DependencyRepository
     from agent_reminiscence import AgentMem
     from context_bridge import ContextBridge
-    from docvault_sdk import DocVaultSDK
+    from doc_vault import DocVaultSDK
 
 
 @dataclass

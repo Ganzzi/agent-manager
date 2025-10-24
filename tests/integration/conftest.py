@@ -14,7 +14,7 @@ from typing import AsyncGenerator, Generator
 
 import pytest
 
-from agent_manager.config import get_config
+from agent_manager.config import Config
 from agent_manager.database.postgres_manager import PostgresManager
 from agent_manager import AgentManager
 
@@ -22,6 +22,12 @@ logger = logging.getLogger(__name__)
 
 # Get project root
 PROJECT_ROOT = Path(__file__).parent.parent.parent.parent
+
+
+@pytest.fixture(scope="session")
+def config() -> Config:
+    """Get configuration for integration tests."""
+    return Config()
 
 
 @pytest.fixture(scope="session")
@@ -151,10 +157,9 @@ def _wait_for_services(max_attempts: int = 60, retry_delay: float = 1.0) -> None
 
 
 @pytest.fixture
-async def postgres_manager() -> PostgresManager:
+async def postgres_manager(config: Config) -> PostgresManager:
     """Create PostgreSQL connection manager for tests."""
-    config = get_config()
-    manager = PostgresManager(config)
+    manager = PostgresManager(config.database)
     return manager
 
 

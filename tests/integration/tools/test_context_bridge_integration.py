@@ -19,19 +19,19 @@ class TestContextBridgeIntegration:
     async def test_context_bridge_service_initialized(self, agent_manager: AgentManager):
         """Verify ContextBridge service is initialized with real backend."""
         assert agent_manager._context_bridge is not None, "ContextBridge should be initialized"
-        
+
         # Verify connection to services
-        assert hasattr(agent_manager._context_bridge, '_db_manager')
+        assert hasattr(agent_manager._context_bridge, "_db_manager")
 
     async def test_documentation_tools_available(self, agent_manager: AgentManager):
         """Verify documentation tools are available in agent."""
         from agent_manager.tools import TOOL_REGISTRY
-        
+
         doc_tools = [
             "documentation_find",
             "documentation_search",
         ]
-        
+
         for tool_name in doc_tools:
             assert tool_name in TOOL_REGISTRY, f"{tool_name} should be registered"
 
@@ -39,7 +39,7 @@ class TestContextBridgeIntegration:
         """Verify ContextBridge can connect to PostgreSQL."""
         if agent_manager._context_bridge is None:
             pytest.skip("ContextBridge not initialized (env vars not set)")
-        
+
         # Services initialized successfully if no exceptions
         assert True
 
@@ -68,15 +68,15 @@ class TestContextBridgeServiceHealth:
         """Verify ContextBridge config loaded from environment variables."""
         if agent_manager._context_bridge is None:
             pytest.skip("ContextBridge not initialized (env vars not set)")
-        
+
         # Verify config loaded
-        assert hasattr(agent_manager._context_bridge, '_config')
+        assert hasattr(agent_manager._context_bridge, "_config")
 
     async def test_context_bridge_ollama_connection(self, agent_manager: AgentManager):
         """Verify ContextBridge can reach Ollama for embeddings."""
         if agent_manager._context_bridge is None:
             pytest.skip("ContextBridge not initialized")
-        
+
         # Connection verified at initialization
         assert True
 
@@ -91,10 +91,12 @@ class TestContextBridgeErrorHandling:
         # but app continues working
         pass
 
-    async def test_documentation_search_tool_with_invalid_context(self, agent_manager: AgentManager):
+    async def test_documentation_search_tool_with_invalid_context(
+        self, agent_manager: AgentManager
+    ):
         """Test documentation tool handles invalid context gracefully."""
         if agent_manager._context_bridge is None:
             pytest.skip("ContextBridge not initialized")
-        
+
         # Tools should handle errors gracefully
         pass

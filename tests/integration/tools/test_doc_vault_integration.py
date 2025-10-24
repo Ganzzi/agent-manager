@@ -19,20 +19,20 @@ class TestDocVaultIntegration:
     async def test_doc_vault_service_initialized(self, agent_manager: AgentManager):
         """Verify DocVaultSDK service is initialized with real backend."""
         assert agent_manager._doc_vault is not None, "DocVaultSDK should be initialized"
-        
+
         # Verify initialization
-        assert hasattr(agent_manager._doc_vault, '_db_manager')
+        assert hasattr(agent_manager._doc_vault, "_db_manager")
 
     async def test_document_tools_available(self, agent_manager: AgentManager):
         """Verify document tools are available in agent."""
         from agent_manager.tools import TOOL_REGISTRY
-        
+
         doc_tools = [
             "document_upload",
             "document_download",
             "document_delete",
         ]
-        
+
         for tool_name in doc_tools:
             assert tool_name in TOOL_REGISTRY, f"{tool_name} should be registered"
 
@@ -40,7 +40,7 @@ class TestDocVaultIntegration:
         """Verify DocVault can connect to PostgreSQL."""
         if agent_manager._doc_vault is None:
             pytest.skip("DocVault not initialized (env vars not set)")
-        
+
         # Services initialized successfully if no exceptions
         assert True
 
@@ -48,7 +48,7 @@ class TestDocVaultIntegration:
         """Verify DocVault can connect to MinIO."""
         if agent_manager._doc_vault is None:
             pytest.skip("DocVault not initialized")
-        
+
         # Connection verified at initialization
         assert True
 
@@ -86,15 +86,15 @@ class TestDocVaultServiceHealth:
         """Verify DocVault config loaded from environment variables."""
         if agent_manager._doc_vault is None:
             pytest.skip("DocVault not initialized (env vars not set)")
-        
+
         # Verify config loaded
-        assert hasattr(agent_manager._doc_vault, '_config')
+        assert hasattr(agent_manager._doc_vault, "_config")
 
     async def test_doc_vault_bucket_created(self, agent_manager: AgentManager):
         """Verify DocVault bucket is created in MinIO."""
         if agent_manager._doc_vault is None:
             pytest.skip("DocVault not initialized")
-        
+
         # Bucket created during DocVault initialization
         assert True
 
@@ -102,7 +102,7 @@ class TestDocVaultServiceHealth:
         """Verify DocVault schema is created in PostgreSQL."""
         if agent_manager._doc_vault is None:
             pytest.skip("DocVault not initialized")
-        
+
         # Schema created during initialization
         assert True
 
@@ -121,7 +121,7 @@ class TestDocVaultErrorHandling:
         """Test document tool handles invalid context gracefully."""
         if agent_manager._doc_vault is None:
             pytest.skip("DocVault not initialized")
-        
+
         # Tools should handle errors gracefully
         pass
 
@@ -129,6 +129,6 @@ class TestDocVaultErrorHandling:
         """Test document upload handles invalid files gracefully."""
         if agent_manager._doc_vault is None:
             pytest.skip("DocVault not initialized")
-        
+
         # Tool should return error without crashing
         pass
