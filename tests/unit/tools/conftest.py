@@ -14,12 +14,9 @@ def mock_agent_mem():
     mock.get_active_memories = AsyncMock(return_value=[])
     mock.create_active_memory = AsyncMock(return_value=1)
     mock.update_memory_sections = AsyncMock(return_value=True)
-    mock.search_memories = AsyncMock(return_value={
-        "active": [],
-        "shortterm": [],
-        "longterm": [],
-        "summary": "No memories found"
-    })
+    mock.search_memories = AsyncMock(
+        return_value={"active": [], "shortterm": [], "longterm": [], "summary": "No memories found"}
+    )
     return mock
 
 
@@ -36,19 +33,23 @@ def mock_context_bridge():
 def mock_doc_vault():
     """Mock DocVaultSDK service."""
     mock = AsyncMock()
-    mock.upload = AsyncMock(return_value={
-        "document_id": str(uuid4()),
-        "version": 1,
-        "url": "http://vault/doc/1",
-        "created_at": "2025-10-24T00:00:00Z"
-    })
-    mock.download = AsyncMock(return_value={
-        "content": b"document content",
-        "name": "test.pdf",
-        "document_type": "document",
-        "version": 1,
-        "created_at": "2025-10-24T00:00:00Z"
-    })
+    mock.upload = AsyncMock(
+        return_value={
+            "document_id": str(uuid4()),
+            "version": 1,
+            "url": "http://vault/doc/1",
+            "created_at": "2025-10-24T00:00:00Z",
+        }
+    )
+    mock.download = AsyncMock(
+        return_value={
+            "content": b"document content",
+            "name": "test.pdf",
+            "document_type": "document",
+            "version": 1,
+            "created_at": "2025-10-24T00:00:00Z",
+        }
+    )
     mock.delete = AsyncMock(return_value=True)
     return mock
 

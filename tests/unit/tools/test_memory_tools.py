@@ -54,11 +54,7 @@ async def test_memory_create_success(agent_deps):
     ctx = MagicMock(spec=RunContext)
     ctx.deps = agent_deps
 
-    result = await memory_create(
-        ctx,
-        title="New Task Memory",
-        template_id="task_memory_v1"
-    )
+    result = await memory_create(ctx, title="New Task Memory", template_id="task_memory_v1")
 
     assert result == 42
     agent_deps._agent_mem.create_active_memory.assert_called_once()
@@ -78,7 +74,7 @@ async def test_memory_create_with_initial_sections(agent_deps):
         ctx,
         title="New Task Memory",
         template_id="task_memory_v1",
-        initial_sections=initial_sections
+        initial_sections=initial_sections,
     )
 
     assert result == 42
@@ -94,9 +90,7 @@ async def test_memory_update_sections_success(agent_deps):
     ctx = MagicMock(spec=RunContext)
     ctx.deps = agent_deps
 
-    sections = [
-        {"section_id": "current_task", "new_content": "Updated task", "action": "replace"}
-    ]
+    sections = [{"section_id": "current_task", "new_content": "Updated task", "action": "replace"}]
 
     result = await memory_update_sections(ctx, memory_id=1, sections=sections)
 
@@ -126,7 +120,7 @@ async def test_memory_search_success(agent_deps):
         "active": [{"memory_id": 1, "relevance": 0.95}],
         "shortterm": [],
         "longterm": [],
-        "summary": "Found 1 relevant memory"
+        "summary": "Found 1 relevant memory",
     }
     agent_deps._agent_mem.search_memories.return_value = expected_results
 
@@ -142,23 +136,13 @@ async def test_memory_search_success(agent_deps):
 @pytest.mark.asyncio
 async def test_memory_search_with_parameters(agent_deps):
     """Test memory search with custom parameters."""
-    expected_results = {
-        "active": [],
-        "shortterm": [],
-        "longterm": [],
-        "summary": ""
-    }
+    expected_results = {"active": [], "shortterm": [], "longterm": [], "summary": ""}
     agent_deps._agent_mem.search_memories.return_value = expected_results
 
     ctx = MagicMock(spec=RunContext)
     ctx.deps = agent_deps
 
-    result = await memory_search(
-        ctx,
-        query="test query",
-        limit=20,
-        synthesis=False
-    )
+    result = await memory_search(ctx, query="test query", limit=20, synthesis=False)
 
     assert result == expected_results
     call_args = agent_deps._agent_mem.search_memories.call_args
